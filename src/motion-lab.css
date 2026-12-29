@@ -298,7 +298,7 @@
   }
 
   .motion-lab-view {
-    height: clamp(120px, 32vw, 180px);
+    height: clamp(112px, 32vw, 180px);
   }
 
   .motion-lab-controls {

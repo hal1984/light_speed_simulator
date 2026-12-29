@@ -6,19 +6,21 @@ import type { Obstacle } from "./scene";
 export const SI_LIGHT_SPEED = 299792458;
 export type Location = "mirror" | "lake" | "shadow";
 // One history sample. Optical distance and XYZ are in meters, angles in radians.
-// The final three components store velocity / c in ground-plane order, then height.
+// Velocity / c is stored in ground-plane order, then height. The last field
+// stores the camera heading independently from the suit.
 export type Pose = [
   optical: number,
   x: number,
   y: number,
   z: number,
-  yaw: number,
+  bodyYaw: number,
   pitch: number,
   walk: number,
   wave: number,
   betaX: number,
   betaZ: number,
   betaY: number,
+  gazeYaw: number,
 ];
 
 export interface MovementInput {
@@ -48,6 +50,7 @@ function interpolatePose(a: Pose, b: Pose, fraction: number): Pose {
     component(8),
     component(9),
     component(10),
+    component(11),
   ];
 }
 
@@ -56,6 +59,7 @@ function interpolatePose(a: Pose, b: Pose, fraction: number): Pose {
 export function createObserver(obstacles: readonly Obstacle[]) {
   let eye: Vec3 = [0, 1.81, 0];
   let yaw = 0,
+    bodyYaw = 0,
     pitch = -0.085;
   let c = 5,
     vx = 0,
@@ -94,13 +98,14 @@ export function createObserver(obstacles: readonly Obstacle[]) {
     const sample: Pose = [
       optical,
       ...eye,
-      yaw,
+      bodyYaw,
       pitch,
       sin(step) * min(speed / 1.4, 1),
       wavePhase < 1 ? sin(PI * wavePhase) ** 2 : 0,
       vx / c,
       vz / c,
       vy / c,
+      yaw,
     ];
     const n = frames.length;
     if (n > 1 && sample.every((v, i) => !i || (v === frames[n - 1][i] && v === frames[n - 2][i])))
@@ -173,6 +178,7 @@ export function createObserver(obstacles: readonly Obstacle[]) {
       yaw = Math.atan2(-0.36, -1);
       pitch = -0.57;
     }
+    bodyYaw = yaw;
     vx = vy = vz = 0;
     frames = [];
     startIndex = 0;
@@ -196,6 +202,14 @@ export function createObserver(obstacles: readonly Obstacle[]) {
       s = sin(heading),
       a = cos(heading),
       k = 1 - Math.exp(-dt * 12);
+    // Looking around must not swing the feet around the eye. While walking,
+    // steer the torso along the shortest arc at a bounded angular speed.
+    // Keep an unwrapped heading so history interpolation never crosses a seam.
+    if (x || z) {
+      const gap = heading - bodyYaw;
+      const maxTurn = min(3.2, c * 0.75) * dt;
+      bodyYaw += clamp(Math.atan2(sin(gap), cos(gap)), -maxTurn, maxTurn);
+    }
     vx += ((x * a + z * s) * v - vx) * k;
     vz += ((z * a - x * s) * v - vz) * k;
     let speed = hypot(vx, vz);

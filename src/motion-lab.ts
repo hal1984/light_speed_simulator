@@ -44,7 +44,7 @@ const models = {
     end: arrivalTime(cubePassHalf, cubeBeta, cubeDepth),
     properties: "3 m cube · 0.80c · light at 4 m/s",
     explanation:
-      "<strong>Terrell–Penrose effect.</strong> Light travel time makes the cube’s trailing face visible at the center of the pass.",
+      "<strong>Terrell–Penrose effect.</strong> Light travel time reveals the cube’s trailing face.",
   },
   robot: {
     start: arrivalTime(-robotPassHalf, robotBeta, robotDepth),

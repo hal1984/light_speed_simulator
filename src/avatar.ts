@@ -5,7 +5,7 @@ import type { Pose } from "./observer";
 type Ring = [depth: number, halfWidth: number, halfHeight: number, color: Vec3, offset?: number];
 
 // Local meters. Every pose preserves vertex order and count.
-function astronaut(add: TriangleWriter, stride: number, tilt: number, wave: number) {
+function astronaut(add: TriangleWriter, stride: number, tilt: number, wave: number, look: number) {
   const { sin, cos, max } = Math;
   const white: Vec3 = [0.97, 0.99, 1],
     gray: Vec3 = [0.64, 0.72, 0.81],
@@ -78,7 +78,17 @@ function astronaut(add: TriangleWriter, stride: number, tilt: number, wave: numb
   const neck = torso(0, 1.64, 0.025 + 0.31 * flex);
   const cp = cos(tilt),
     sp = sin(tilt);
-  const helmet: Transform = (x, y, z) => [x, neck[1] + cp * y + sp * z, neck[2] - sp * y + cp * z];
+  // The head pivots at the neck. A free camera can look all the way around,
+  // so limit the helmet's response without snapping across the rear direction.
+  const turn = 1.2 * sin(look);
+  const helmet: Transform = (x, y, z) => {
+    const forward = cp * z - sp * y;
+    return [
+      x * cos(turn) + forward * sin(turn),
+      neck[1] + cp * y + sp * z,
+      neck[2] + forward * cos(turn) - x * sin(turn),
+    ];
+  };
   block(torso, 0, 1.105, -0.2, 0.213, 0.256, 0.098, orange);
   section(torso, false, [
     [0.683, 0.175, 0.132, ink],
@@ -189,7 +199,7 @@ function astronaut(add: TriangleWriter, stride: number, tilt: number, wave: numb
 
 // Position the reflected suit from the pose at the head's emission event.
 export function buildAvatar(pose: Pose): ActorGeometry {
-  const [, px, py, pz, angle, tilt, walk, wave, bx, bz, by] = pose;
+  const [, px, py, pz, angle, tilt, walk, wave, bx, bz, by, gaze] = pose;
   const data: number[] = [],
     s = sin(angle),
     a = cos(angle);
@@ -207,6 +217,7 @@ export function buildAvatar(pose: Pose): ActorGeometry {
     walk,
     tilt,
     wave,
+    gaze - angle,
   );
   return { vertices: new Float32Array(data), beta: [bx, by, bz] };
 }
