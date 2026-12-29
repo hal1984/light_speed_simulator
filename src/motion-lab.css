@@ -1,0 +1,318 @@
+#motion-lab {
+  --lab-border: #8eb6d335;
+  --lab-muted: #a4bbcd;
+  background: linear-gradient(155deg, #10293bef, #091a2afa 66%);
+  border: 1px solid #8eb6d35c;
+  box-shadow: 0 28px 98px #00111bc9;
+  width: min(940px, 100% - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: clamp(17px, 3.1vw, 32px);
+  border-radius: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #f0f7fc;
+  line-height: 1.4;
+}
+
+#motion-lab::backdrop {
+  background: #041423ac;
+  backdrop-filter: blur(7px);
+}
+
+.motion-lab-heading,
+.motion-lab-object,
+.motion-lab-picker {
+  display: flex;
+  align-items: center;
+}
+
+.motion-lab-heading {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+#motion-lab-title {
+  color: #f4fbff;
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  margin: 0 0 8px;
+}
+
+#motion-lab .motion-lab-heading p {
+  margin: 0;
+  color: var(--lab-muted);
+}
+
+#motion-lab .motion-lab-close {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  color: #d6e5ef;
+  background: #b6d6f211;
+  border: 1px solid var(--lab-border);
+  border-radius: 50%;
+}
+
+#motion-lab .motion-lab-close:hover {
+  background: #b6d6f225;
+}
+
+.motion-lab-object {
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 20px 0 14px;
+}
+
+.motion-lab-picker {
+  gap: 9px;
+}
+
+.motion-lab-picker label,
+.motion-lab-timeline label {
+  color: #cfdeeb;
+  font-size: 13px;
+  font-weight: 580;
+}
+
+.motion-lab-select {
+  position: relative;
+}
+
+.motion-lab-select select {
+  appearance: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  color: #f0f7fc;
+  background: #162f42;
+  border: 1px solid var(--lab-border);
+  border-radius: 9px;
+  padding: 8px 34px 8px 12px;
+  cursor: pointer;
+}
+
+.motion-lab-select svg {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  right: 9px;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  color: var(--a);
+}
+
+#motion-lab-properties {
+  color: var(--lab-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.motion-lab-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(7px, 1.4vw, 13px);
+}
+
+.motion-lab-comparison figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: #142a3d;
+  border: 1px solid var(--lab-border);
+  border-radius: 15px;
+  overflow: hidden;
+}
+
+.motion-lab-comparison figure + figure {
+  border-color: #6df6da62;
+}
+
+.motion-lab-comparison figcaption {
+  flex: 1;
+  padding: 12px 15px;
+}
+
+.motion-lab-comparison h3 {
+  color: #f0f7fc;
+  font-size: 15px;
+  line-height: 1.2;
+  margin: 0 0 3px;
+  letter-spacing: -0.01em;
+}
+
+.motion-lab-comparison figure + figure h3 {
+  color: var(--a);
+}
+
+#motion-lab .motion-lab-comparison p {
+  color: var(--lab-muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.motion-lab-view {
+  position: relative;
+  height: clamp(170px, 34dvh, 302px);
+  border-top: 1px solid var(--lab-border);
+  background:
+    linear-gradient(#96c3e410 1px, transparent 1px) center center / 24px 24px,
+    linear-gradient(90deg, #96c3e410 1px, transparent 1px) center center / 24px 24px,
+    radial-gradient(ellipse at 50% 46%, #152c40, #081a29 74%);
+}
+
+#motion-lab canvas {
+  display: block;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  touch-action: auto;
+}
+
+.motion-lab-controls {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 21px;
+  padding: 15px 0 12px;
+}
+
+.motion-lab-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.motion-lab-buttons button {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 9px;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.motion-lab-buttons svg {
+  width: 17px;
+  height: 17px;
+}
+
+#motion-lab-play {
+  min-width: 90px;
+  color: #081e2a;
+  background: var(--a);
+}
+
+#motion-lab-play:hover {
+  background: #a2fae9;
+}
+
+#motion-lab-center {
+  color: #dceaf5;
+  background: #162f43;
+  border: 1px solid var(--lab-border);
+}
+
+#motion-lab-center:hover {
+  background: #203d54;
+}
+
+#motion-lab-rate {
+  min-width: 40px;
+  color: #dceaf5;
+  background: #162f43;
+  border: 1px solid var(--lab-border);
+}
+
+#motion-lab-rate:hover {
+  background: #203d54;
+}
+
+#motion-lab-rate[aria-pressed="true"] {
+  color: var(--a);
+  border-color: #6df6da62;
+}
+
+.motion-lab-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: center;
+}
+
+.motion-lab-timeline output {
+  color: #e0edf6;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.motion-lab-timeline input {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--a);
+}
+
+#motion-lab .motion-lab-note {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--lab-border);
+  color: #c4d7e5;
+  font-size: 13px;
+}
+
+#motion-lab .motion-lab-note strong {
+  color: #f0f7fc;
+}
+
+@media (max-width: 575px) {
+  #motion-lab {
+    width: calc(100% - 18px);
+    max-height: calc(100dvh - 18px);
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .motion-lab-object {
+    gap: 5px 12px;
+    margin: 14px 0 11px;
+  }
+
+  .motion-lab-comparison figure {
+    border-radius: 11px;
+  }
+
+  .motion-lab-comparison figcaption {
+    padding: 9px;
+  }
+
+  .motion-lab-comparison h3 {
+    font-size: 13px;
+  }
+
+  .motion-lab-view {
+    height: clamp(112px, 32vw, 180px);
+  }
+
+  .motion-lab-controls {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 11px 0 9px;
+  }
+
+  .motion-lab-timeline {
+    grid-row: 1;
+  }
+
+  .motion-lab-buttons button {
+    min-height: 38px;
+    padding: 0 10px;
+  }
+}
