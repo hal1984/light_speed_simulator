@@ -12,6 +12,8 @@ import {
   worldUp,
 } from "./scene";
 import { createSpectrum } from "./spectrum";
+import { createShadowHistory } from "./shadows";
+import movingShadows from "./shaders/moving-shadows.glsl?raw";
 import fullscreenVertex from "./shaders/fullscreen.vert.glsl?raw";
 import opticsFragment from "./shaders/optics.frag.glsl?raw";
 import shadowCoordinates from "./shaders/shadow-coordinates.glsl?raw";
@@ -87,7 +89,9 @@ export function createRenderer(gl: WebGL2RenderingContext, vertices: number[], r
     gl.shaderSource(
       obj,
       "#version 300 es\nprecision highp float;\nprecision highp samplerCube;\n" +
-        source.replace('#include "shadow-coordinates"', shadowCoordinates),
+        source
+          .replace('#include "shadow-coordinates"', shadowCoordinates)
+          .replace('#include "moving-shadows"', movingShadows),
     );
     gl.compileShader(obj);
     if (!gl.getShaderParameter(obj, gl.COMPILE_STATUS))
@@ -230,6 +234,7 @@ export function createRenderer(gl: WebGL2RenderingContext, vertices: number[], r
     mirrorLake = target(384, 1152);
 
   const spectrum = createSpectrum(gl);
+  const shadowHistory = createShadowHistory(gl, robot);
   const post = program(fullscreenVertex, opticsFragment);
 
   function upload(mesh: Mesh, geometry: ActorGeometry) {
@@ -389,6 +394,9 @@ export function createRenderer(gl: WebGL2RenderingContext, vertices: number[], r
     uni("F", mirrorNormal);
     uni("time", observer.clock);
     tex("spectrum", T, 8, spectrum);
+    gl.activeTexture(gl.TEXTURE9);
+    tex("historyMap", T, 9, shadowHistory.update(observer));
+    uni("historyStep", shadowHistory.spacing);
     const pulse = observer.pulse;
     uni("pulse", pulse ? [...pulse.origin, observer.optical - pulse.start] : [0, 0, 0, -1]);
     uni("width", pulse ? pulse.width : 1);

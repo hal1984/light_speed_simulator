@@ -10,6 +10,7 @@ float readRatio(float alpha) {
   return alpha < .12 ? 1. : exp((alpha * 255. - 128.) / 48.);
 }
 const vec3 sun = vec3(.36, .30, 1);
+#include "moving-shadows"
 // Undo the near=0.03 m, far=500 m perspective depth projection. Cubemap
 // depth is axial, so divide by the largest direction cosine for path length.
 float dist(float z) {
@@ -62,13 +63,17 @@ vec3 lake(vec3 h, vec3 d, vec3 reflected, float path, float ripples) {
   float rp = (n * mu - transmitted) / (n * mu + transmitted);
   float fresnel = .5 * (rs * rs + rp * rp);
   float gain = 1. + 1.8 * smoothstep(.35, 1., mu);
+  // Only the base and sun glints receive the local shadow. Reflected light
+  // already carries the illumination of the surface at its point of origin.
+  float shade = movingShadow(h, path);
+  vec3 base = tint * mix(vec3(1.), vec3(.32, .48, .64), shade);
   vec3 c = gain *
-           sqrt(mix(tint * tint * (.42 - .399 * smoothstep(.30, 1., mu)), reflected * reflected, fresnel));
+           sqrt(mix(base * base * (.42 - .399 * smoothstep(.30, 1., mu)), reflected * reflected, fresnel));
   vec2 grid = h.xz * vec2(5., 29.);
   float jitter = noise2(floor(grid + vec2(.5 * floor(grid.y), 0.)));
   float glint = pow(max(0., cos(time * 1.6 + jitter * 43.)), 4.) * step(.74, jitter);
   float a = length(reflect(d, vec3(0, 1, 0)) - normalize(sun));
-  c += vec3(.80, .97, 1.) * (.06 * ripples + glint * (.14 + 1.12 * exp(-a * a * 56.)));
+  c += vec3(.80, .97, 1.) * (.06 * ripples + (1. - shade) * glint * (.14 + 1.12 * exp(-a * a * 56.)));
   return illuminate(c, h, path);
 }
 // The lower reflected camera covers both possible orders of the two bounces.
@@ -78,7 +83,8 @@ vec3 doubleReflection(vec2 local, vec3 direction) {
   float r = dist(texture(secondDepth, texel).r) / abs(dot(direction, F));
   vec4 hit = texture(secondMap, texel);
   sourceRatio = readRatio(hit.a);
-  return fog(hit.rgb, direction, r);
+  vec3 virtualEye = vec3(eye.x, -eye.y, eye.z) + 2. * dot(M - eye, F) * F;
+  return fog(sunShade(hit.rgb, virtualEye + direction * r, r), direction, r);
 }
 vec3 glass(vec2 m, vec3 d) {
   vec2 tc = .5 + .5 * m;
@@ -86,7 +92,7 @@ vec3 glass(vec2 m, vec3 d) {
   float r = dist(texture(glassDepth, tc).r) / dot(d, F);
   vec4 hit = texture(glassMap, tc);
   sourceRatio = readRatio(hit.a);
-  vec3 c = fog(hit.rgb, dm, r);
+  vec3 c = fog(sunShade(hit.rgb, origin + dm * r, r), dm, r);
   float l = -eye.y / dm.y;
   if (l > 0. && l < r) {
     vec3 reflected = doubleReflection(vec2(m.x * .9, -(1.56 + m.y * 1.36)), reflect(dm, vec3(0, 1, 0)));
@@ -117,8 +123,8 @@ vec3 traceWorld(vec3 d) {
     float rw = dist(texture(waterDepth, wr).r) / axis(wr);
     vec4 secondary = texture(waterMap, wr);
     sourceRatio = readRatio(secondary.a);
-    vec3 waterColor = fog(secondary.rgb, wr, rw);
     vec3 p = below + wr * rw;
+    vec3 waterColor = fog(sunShade(secondary.rgb, p, rw), wr, rw);
     if (rw < 100.)
       waterColor = illuminate(waterColor, p, rw);
     float mt = dot(M - below, F) / dot(wr, F);
@@ -128,7 +134,8 @@ vec3 traceWorld(vec3 d) {
       waterColor = doubleReflection(local, reflect(wr, F));
     return lake(h, d, waterColor, l, ripples * .24);
   }
-  return r < 100. ? illuminate(color, eye + d * r, r) : color;
+  vec3 p = eye + d * r;
+  return r < 100. ? illuminate(sunShade(color, p, r), p, r) : color;
 }
 uniform highp sampler2D spectrum;
 vec3 transformRow(float x, int row) {

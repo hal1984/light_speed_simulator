@@ -4,7 +4,7 @@ import { mirrorCenter, mirrorNormal, mirrorRight } from "./scene";
 import type { Obstacle } from "./scene";
 
 export const SI_LIGHT_SPEED = 299792458;
-export type Location = "mirror" | "lake";
+export type Location = "mirror" | "lake" | "shadow";
 // One history sample. Optical distance and XYZ are in meters, angles in radians.
 // The final three components store velocity / c in ground-plane order, then height.
 export type Pose = [
@@ -62,9 +62,8 @@ export function createObserver(obstacles: readonly Obstacle[]) {
     vy = 0,
     vz = 0;
   let clock = 0,
-    proper = 0,
     step = 0,
-    waveStart = -10;
+    wavePhase = 1;
   let pulse: Pulse | null = null;
   let frames: Pose[] = [],
     startIndex = 0;
@@ -74,7 +73,7 @@ export function createObserver(obstacles: readonly Obstacle[]) {
   let optical = 0;
 
   function flash() {
-    waveStart = proper;
+    wavePhase = 0;
     pulse = { origin: [...eye], start: optical, width: max(0.14, c * 0.19) };
     return 2 / c;
   }
@@ -92,14 +91,13 @@ export function createObserver(obstacles: readonly Obstacle[]) {
   // Keep endpoints of stationary runs, so waiting at 1 cm/s uses constant space.
   function recordPose(speed: number, dt: number) {
     step += dt * speed * 4.8;
-    const t = proper - waveStart;
     const sample: Pose = [
       optical,
       ...eye,
       yaw,
       pitch,
       sin(step) * min(speed / 1.4, 1),
-      t < 0.96 ? sin((PI * t) / 0.96) ** 2 : 0,
+      wavePhase < 1 ? sin(PI * wavePhase) ** 2 : 0,
       vx / c,
       vz / c,
       vy / c,
@@ -113,6 +111,26 @@ export function createObserver(obstacles: readonly Obstacle[]) {
       frames = frames.slice(startIndex);
       startIndex = 0;
     }
+  }
+
+  // Sample the trajectory at a known light-travel distance. This differs
+  // from emission(), which solves for an unknown distance to a virtual eye.
+  function poseAtRange(range: number): Pose {
+    const target = optical - range;
+    let lo = startIndex;
+    let hi = frames.length - 1;
+    if (target <= frames[lo][0]) return frames[lo];
+    if (target >= frames[hi][0]) return frames[hi];
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (frames[mid][0] <= target) lo = mid;
+      else hi = mid;
+    }
+    return interpolatePose(
+      frames[lo],
+      frames[hi],
+      (target - frames[lo][0]) / (frames[hi][0] - frames[lo][0]),
+    );
   }
   // A plane reflection unfolds into a straight line to a virtual eye. Find the
   // emission time of the reflected head by intersecting the recorded trajectory
@@ -150,10 +168,15 @@ export function createObserver(obstacles: readonly Obstacle[]) {
           : [0, 1.81, 0];
     pitch = mode === "mirror" ? -0.23 : mode === "lake" ? -1.49 : -0.085;
     yaw = mode === "mirror" ? Math.atan2(mirrorNormal[0], mirrorNormal[2]) : 0;
+    if (mode === "shadow") {
+      // Face away from the sun, with the full shadow visible on level grass.
+      yaw = Math.atan2(-0.36, -1);
+      pitch = -0.57;
+    }
     vx = vy = vz = 0;
     frames = [];
     startIndex = 0;
-    waveStart = -10;
+    wavePhase = 1;
     pulse = null;
   }
 
@@ -225,7 +248,9 @@ export function createObserver(obstacles: readonly Obstacle[]) {
       eye = add(eye, displacement);
     }
     speed = hypot(vx, vy, vz);
-    proper += dt;
+    // At low c a fixed one-second wave would sweep the glove faster than
+    // light. Slow the gesture in proper time as the light speed drops.
+    wavePhase = min(1, wavePhase + dt * min(1 / 0.96, c / 6));
     clock += elapsed;
     optical += elapsed * c;
     recordPose(speed, elapsed);
@@ -259,6 +284,7 @@ export function createObserver(obstacles: readonly Obstacle[]) {
       return [vx / c, vy / c, vz / c];
     },
     emission,
+    poseAtRange,
     flash,
     place,
     setSpeed,

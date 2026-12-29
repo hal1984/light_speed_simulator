@@ -5,6 +5,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#122638" />
+    <meta
+      name="description"
+      content="Slow down light and walk through an alpine landscape. See your reflection catch up and explore what motion does to shape, color and brightness."
+    />
     <title>Slow Light · Relativity simulator</title>
   </head>
   <body>
@@ -24,6 +28,17 @@
         </div>
         <nav>
           <button
+            id="labOpen"
+            class="glass"
+            aria-label="Open motion lab"
+            title="Compare shapes in the motion lab (T)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10" />
+            </svg>
+            <span>Motion lab</span>
+          </button>
+          <button
             id="compare"
             class="glass"
             aria-pressed="false"
@@ -35,6 +50,13 @@
               <path d="M12 7V3M10 3h4M9 12v2m6-2v2M2 12v3m20-3v3" />
             </svg>
             <span>Compare</span>
+          </button>
+          <button id="exposure" class="glass" aria-label="Exposure time" title="Change exposure time (E)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5" />
+              <path d="m14 2.8-5.3 9.2M21 9h-10M19 18l-5.3-9M10 21.2l5.3-9.2M3 15h10M5 6l5.3 9" />
+            </svg>
+            <span id="shutter">Instant</span>
           </button>
           <button id="reset" class="glass" title="Reset view (R)" aria-label="Reset view">
             <svg viewBox="0 0 24 24"><path d="M3.5 4v6H10M4 10a8.5 8.5 0 1 1 .8 7" /></svg>
@@ -131,6 +153,15 @@
         landscape frame.
       </p>
       <p>
+        Press <b>T</b> for the motion lab. Compare the moving cube at one emission time with the shape that
+        reaches your eyes. Press <b>E</b> in the landscape to cycle through instant, 50 ms and 125 ms
+        exposures. Longer exposures blur motion.
+      </p>
+      <p>
+        Press <b>V</b> to face your shadow. Wave with <b>Space</b> and watch the shadow of your hand.
+        Sunlight takes time to reach the ground, then travel back to you.
+      </p>
+      <p>
         Look down in the lake or walk up to the mirror. Press
         <b>Space</b>
         to send a flash and wave. Watch for your hand in the reflection. The farther the light travels, the
@@ -140,6 +171,7 @@
         <button class="primary" id="toMirror">Mirror · M</button>
         <button class="primary" id="toLake" style="margin-left: 10px">Lake · L</button>
       </div>
+      <button class="primary" id="toShadow">Your shadow · V</button>
       <p>
         Press
         <b>R</b>

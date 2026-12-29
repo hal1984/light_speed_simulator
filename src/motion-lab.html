@@ -1,0 +1,86 @@
+<dialog id="motion-lab" aria-labelledby="motion-lab-title">
+  <div class="motion-lab-heading">
+    <div>
+      <h2 id="motion-lab-title">Motion lab</h2>
+      <p>Compare the same moving object from a fixed viewpoint.</p>
+    </div>
+    <button
+      id="motion-lab-close"
+      class="motion-lab-close"
+      type="button"
+      aria-label="Close motion lab"
+      autofocus
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <div class="motion-lab-object">
+    <div class="motion-lab-picker">
+      <label for="motion-lab-model">Object</label>
+      <div class="motion-lab-select">
+        <select id="motion-lab-model">
+          <option value="cube">Cube</option>
+          <option value="robot">Walking robot</option>
+        </select>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+      </div>
+    </div>
+    <span id="motion-lab-properties"></span>
+  </div>
+  <div class="motion-lab-comparison">
+    <figure>
+      <figcaption>
+        <h3>One emission time</h3>
+        <p>Light leaves all points together.</p>
+      </figcaption>
+      <div class="motion-lab-view">
+        <canvas id="motion-lab-emission" role="img" aria-label="Geometry at one emission time"></canvas>
+      </div>
+    </figure>
+    <figure>
+      <figcaption>
+        <h3>One arrival time</h3>
+        <p>Light reaches the observer together.</p>
+      </figcaption>
+      <div class="motion-lab-view">
+        <canvas
+          id="motion-lab-arrival"
+          role="img"
+          aria-label="Apparent geometry at one arrival time"
+        ></canvas>
+      </div>
+    </figure>
+  </div>
+  <div class="motion-lab-controls">
+    <div class="motion-lab-buttons">
+      <button id="motion-lab-play" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 10 6-10 6Z" fill="currentColor" />
+        </svg>
+        <span>Play</span>
+      </button>
+      <button id="motion-lab-center" type="button" title="Pause at the center of the pass">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="6" />
+          <path d="M12 3v3m0 12v3M3 12h3m12 0h3" />
+        </svg>
+        Center pass
+      </button>
+      <button
+        id="motion-lab-rate"
+        type="button"
+        aria-label="Quarter-speed playback"
+        aria-pressed="false"
+        title="Toggle quarter-speed playback"
+      >
+        1×
+      </button>
+    </div>
+    <div class="motion-lab-timeline">
+      <label for="motion-lab-time">Arrival time</label>
+      <output id="motion-lab-readout" for="motion-lab-time" aria-live="off">0.00 s</output>
+      <input id="motion-lab-time" type="range" min="0" max="1000" step="1" />
+    </div>
+  </div>
+  <p id="motion-lab-note" class="motion-lab-note"></p>
+</dialog>

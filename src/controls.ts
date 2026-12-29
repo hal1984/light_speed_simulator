@@ -10,10 +10,19 @@ interface ControlOptions {
   observer: Observer;
   notify: Notify;
   onSpeedChange: (c: number) => void;
+  onJump: () => void;
+  openLab: () => void;
 }
 
 // Keep DOM interactions here and pass only the current movement intent to physics.
-export function connectControls({ canvas, observer, notify, onSpeedChange }: ControlOptions) {
+export function connectControls({
+  canvas,
+  observer,
+  notify,
+  onSpeedChange,
+  onJump,
+  openLab,
+}: ControlOptions) {
   const keys = new Set<string>();
   const input: MovementInput = { keys, heldHeading: null, joyX: 0, joyY: 0 };
   const slider = element("speed", HTMLInputElement);
@@ -54,10 +63,31 @@ export function connectControls({ canvas, observer, notify, onSpeedChange }: Con
   };
   element("slow").onclick = () => setSpeed(0.01);
   element("real").onclick = () => setSpeed(SI_LIGHT_SPEED);
-  setSpeed(observer.c);
+  // Shared links can reproduce a particular experiment, for example ?c=4.
+  const requestedSpeed = Number(new URLSearchParams(location.search).get("c"));
+  setSpeed(requestedSpeed >= 0.01 && requestedSpeed <= SI_LIGHT_SPEED ? requestedSpeed : observer.c);
+
+  const durations = [0, 50, 125];
+  let shutter = 0;
+  const aperture = element("exposure");
+  aperture.onclick = () => {
+    shutter = (shutter + 1) % durations.length;
+    const ms = durations[shutter];
+    const label = ms ? ms + " ms" : "Instant";
+    element("shutter").textContent = label;
+    aperture.classList.toggle("enabled", ms > 0);
+    aperture.setAttribute("aria-label", "Exposure time · " + label);
+    notify(ms ? "Exposure · " + label : "Instant exposure");
+  };
+  element("labOpen").onclick = () => {
+    keys.clear();
+    input.heldHeading = null;
+    openLab();
+  };
 
   function place(mode?: Location) {
     observer.place(mode);
+    onJump();
     keys.clear();
     input.heldHeading = null;
     info.close();
@@ -66,6 +96,7 @@ export function connectControls({ canvas, observer, notify, onSpeedChange }: Con
   element("reset").onclick = () => place();
   element("toLake").onclick = () => place("lake");
   element("toMirror").onclick = () => place("mirror");
+  element("toShadow").onclick = () => place("shadow");
   element("help").onclick = () => info.showModal();
   for (const dialog of [info, edit]) {
     const close = dialog.querySelector<HTMLButtonElement>(".close");
@@ -169,6 +200,9 @@ export function connectControls({ canvas, observer, notify, onSpeedChange }: Con
       notify("Free look · walking direction locked");
     }
     if (event.code === "KeyB") element("compare").click();
+    if (event.code === "KeyT") element("labOpen").click();
+    if (event.code === "KeyE") aperture.click();
+    if (event.code === "KeyV") place("shadow");
     if (event.code === "KeyR") place();
     if (event.code === "KeyM") place("mirror");
     if (event.code === "KeyL") place("lake");
@@ -185,5 +219,5 @@ export function connectControls({ canvas, observer, notify, onSpeedChange }: Con
     keys.clear();
     input.joyX = input.joyY = 0;
   };
-  return input;
+  return { input, exposureTime: () => durations[shutter] / 1000 };
 }

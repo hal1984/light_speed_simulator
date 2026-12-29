@@ -531,3 +531,61 @@ summary {
     height: 34px;
   }
 }
+
+#labOpen,
+#exposure {
+  width: auto;
+  padding: 0 15px;
+  gap: 7px;
+  font-size: 14px;
+}
+#labOpen svg,
+#exposure.enabled {
+  color: var(--a);
+}
+#exposure span {
+  min-width: 46px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 850px) {
+  #labOpen,
+  #exposure,
+  #compare {
+    width: 40px;
+    padding: 0;
+  }
+  #labOpen span,
+  #exposure span,
+  #compare span {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  #ratio {
+    display: none;
+  }
+  #labOpen,
+  #exposure,
+  #compare,
+  nav button {
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 400px) {
+  #full {
+    display: none;
+  }
+  .meter {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 350px) {
+  #labOpen,
+  #exposure,
+  #compare,
+  nav button {
+    width: 32px;
+    height: 32px;
+  }
+}

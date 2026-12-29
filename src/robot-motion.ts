@@ -115,7 +115,7 @@ export function createRobotMotion() {
   // Solve r = |x_emit(S_now - r) - virtualEye|. First locate the torso, then
   // refine the emission range independently at every vertex, including the feet.
   // The mirrored cameras therefore see different phases of the same stride.
-  function sample(e: Vec3, optical: number, clock: number): RobotSample {
+  function sample(e: Vec3, optical: number, clock: number, singleTime = false): RobotSample {
     const now = movingPoint(pastMotion(optical, clock, 0)[0], -1);
     let range = separation(e, now),
       center = now;
@@ -131,6 +131,12 @@ export function createRobotMotion() {
     const delaySeconds = pastMotion(optical, clock, range)[1];
     const result: Vec3[] = [];
     for (let i = 0; i < poses[0].length; i++) {
+      // The motion lab also needs a counterfactual snapshot at the torso's
+      // emission time. Keep the contraction and gait identical in both views.
+      if (singleTime) {
+        result.push(movingPoint(at, i, rate));
+        continue;
+      }
       let r = range;
       let p: Vec3;
       let j = 0;
@@ -153,7 +159,16 @@ export function createRobotMotion() {
     return { vertices: walkerData, beta, center, now, delaySeconds };
   }
 
-  return { setRate, sample };
+  // Shadow rays query many points in the past. Sample just the path and
+  // gait here instead of rebuilding the entire mesh at every distance.
+  function shadowPose(optical: number, range: number) {
+    const [along, , rate] = pastMotion(optical, 0, range);
+    const [x, z, fx, fz] = route(along);
+    const cycle = (((along / 1.3) % 1) + 1) % 1;
+    return { x, z, fx, fz, cycle, rate };
+  }
+
+  return { setRate, sample, shadowPose };
 }
 
 export type RobotMotion = ReturnType<typeof createRobotMotion>;
