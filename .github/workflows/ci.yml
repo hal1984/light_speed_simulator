@@ -25,6 +25,8 @@ jobs:
         run: npm run lint:config
       - name: Lint TypeScript and enforce prettier/prettier
         run: npm run lint
+      - name: Test light travel, movement and pose history
+        run: npm test
       - name: Type-check with tsc and bundle with Vite
         run: npm run build
       - name: Check production HTML
